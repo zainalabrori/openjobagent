@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs — OpenJobAgent{% endblock %}
+
+{% block content %}
+<h1>{% if saved_filter %}Saved Jobs{% else %}Job Listings{% endif %}</h1>
+
+<form class="search-bar" method="GET" action="/dashboard">
+    <input type="text" name="q" placeholder="Search title or company..." value="{{ q }}" class="search-input">
+    <select name="source" class="source-select">
+        <option value="">All sources</option>
+        {% for s in sources %}
+        <option value="{{ s }}" {% if selected_source == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    <select name="status" class="source-select">
+        <option value="">All status</option>
+        <option value="none" {% if status_filter == 'none' %}selected{% endif %}>Not applied</option>
+        <option value="Applied" {% if status_filter == 'Applied' %}selected{% endif %}>Applied</option>
+        <option value="Interviewing" {% if status_filter == 'Interviewing' %}selected{% endif %}>Interviewing</option>
+        <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+        <option value="Offer" {% if status_filter == 'Offer' %}selected{% endif %}>Offer</option>
+        <option value="Accepted" {% if status_filter == 'Accepted' %}selected{% endif %}>Accepted</option>
+    </select>
+    <label class="saved-check">
+        <input type="checkbox" name="saved" value="1" {% if saved_filter %}checked{% endif %} onchange="this.form.submit()">
+        Saved only
+    </label>
+    <button type="submit" class="btn">Filter</button>
+    {% if q or selected_source or saved_filter or status_filter %}
+    <a href="/dashboard" class="btn-clear">Clear</a>
+    {% endif %}
+</form>
+
+{% if jobs %}
+<table>
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Company</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Link</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for job in jobs %}
+        <tr>
+            <td><a href="/dashboard/{{ job.id }}" class="job-title-link">{{ job.title }}</a></td>
+            <td>{{ job.company }}</td>
+            <td><span class="source-badge">{{ job.source }}</span></td>
+            <td>{% if job.status %}<span class="status-badge {{ job.status.lower() }}">{{ job.status }}</span>{% endif %}</td>
+            <td><a href="{{ job.url }}" target="_blank" rel="noopener">Apply</a></td>
+            <td class="save-cell">
+                <form method="POST" action="/dashboard/{{ job.id }}/save">
+                    <input type="hidden" name="next" value="/dashboard{% if q %}?q={{ q }}{% if selected_source %}&source={{ selected_source }}{% endif %}{% if saved_filter %}&saved=1{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% elif selected_source %}?source={{ selected_source }}{% if saved_filter %}&saved=1{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% elif saved_filter %}?saved=1{% if status_filter %}&status={{ status_filter }}{% endif %}{% elif status_filter %}?status={{ status_filter }}{% endif %}">
+                    <button type="submit" class="save-btn {{ 'saved' if job.saved else '' }}" title="{{ 'Unsave' if job.saved else 'Save' }}">
+                        <svg viewBox="0 0 24 24" fill="{{ 'currentColor' if job.saved else 'none' }}" stroke="currentColor" stroke-width="2">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty">No jobs match your filters.</p>
+{% endif %}
+{% endblock %}

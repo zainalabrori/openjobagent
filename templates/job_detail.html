@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} — OpenJobAgent{% endblock %}
+
+{% block content %}
+{% if error %}
+<p class="empty">{{ error }}</p>
+<a href="/dashboard" class="btn-clear">&larr; Back to jobs</a>
+{% elif job %}
+<a href="/dashboard" class="back-link">&larr; Back to jobs</a>
+
+<div class="job-detail">
+    <div class="detail-header">
+        <h1>{{ job.title }}</h1>
+        <span class="source-badge">{{ job.source }}</span>
+    </div>
+
+    <div class="detail-meta">
+        <div class="meta-item">
+            <span class="meta-label">Company</span>
+            <span class="meta-value">{{ job.company }}</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Status</span>
+            <span class="meta-value">{% if job.status %}<span class="status-badge {{ job.status.lower() }}">{{ job.status }}</span>{% else %}<span class="status-none">Not applied</span>{% endif %}</span>
+        </div>
+    </div>
+
+    <div class="detail-description">
+        <h2>Description</h2>
+        {% if job.description %}
+        <div class="description-content">{{ job.description | safe }}</div>
+        {% else %}
+        <p class="empty">No description available.</p>
+        {% endif %}
+    </div>
+
+    <div class="detail-actions">
+        <div class="action-row">
+            <a href="{{ job.url }}" target="_blank" rel="noopener" class="btn">Apply on {{ job.source }}</a>
+            <form method="POST" action="/dashboard/{{ job.id }}/save" style="display:inline">
+                <input type="hidden" name="next" value="/dashboard/{{ job.id }}">
+                <button type="submit" class="btn-save {{ 'saved' if job.saved else '' }}">
+                    <svg viewBox="0 0 24 24" fill="{{ 'currentColor' if job.saved else 'none' }}" stroke="currentColor" stroke-width="2">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    {% if job.saved %}Saved{% else %}Save{% endif %}
+                </button>
+            </form>
+        </div>
+        <div class="status-form">
+            <form method="POST" action="/dashboard/{{ job.id }}/status">
+                <input type="hidden" name="next" value="/dashboard/{{ job.id }}">
+                <label class="status-label">Application status</label>
+                <div class="status-row">
+                    <select name="status" class="status-select">
+                        <option value="">Not applied</option>
+                        <option value="Applied" {% if job.status == 'Applied' %}selected{% endif %}>Applied</option>
+                        <option value="Interviewing" {% if job.status == 'Interviewing' %}selected{% endif %}>Interviewing</option>
+                        <option value="Rejected" {% if job.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                        <option value="Offer" {% if job.status == 'Offer' %}selected{% endif %}>Offer</option>
+                        <option value="Accepted" {% if job.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+                    </select>
+                    <button type="submit" class="btn-secondary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
